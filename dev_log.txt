@@ -1,0 +1,26 @@
+
+> ryvlace-os@0.1.0 dev
+> next dev
+
+ ⚠ Port 3000 is in use, trying 3001 instead.
+  ▲ Next.js 14.2.3
+  - Local:        http://localhost:3001
+  - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 2.7s
+ ○ Compiling /src/middleware ...
+ ✓ Compiled /src/middleware in 1816ms (183 modules)
+ ⨯ Error: Publishable key not valid.
+    at parsePublishableKey (webpack-internal:///(middleware)/./node_modules/@clerk/shared/dist/chunk-L2BNNARM.mjs:34:13)
+    at assertValidPublishableKey (webpack-internal:///(middleware)/./node_modules/@clerk/backend/dist/chunk-HGGLOBDA.mjs:799:74)
+    at AuthenticateContext.initPublishableKeyValues (webpack-internal:///(middleware)/./node_modules/@clerk/backend/dist/chunk-HGGLOBDA.mjs:2058:5)
+    at new AuthenticateContext (webpack-internal:///(middleware)/./node_modules/@clerk/backend/dist/chunk-HGGLOBDA.mjs:2047:10)
+    at createAuthenticateContext (webpack-internal:///(middleware)/./node_modules/@clerk/backend/dist/chunk-HGGLOBDA.mjs:2170:10)
+    at async authenticateRequest (webpack-internal:///(middleware)/./node_modules/@clerk/backend/dist/chunk-HGGLOBDA.mjs:2278:31)
+    at async eval (webpack-internal:///(middleware)/./node_modules/@clerk/nextjs/dist/esm/server/clerkMiddleware.js:77:28)
+    at async adapter (webpack-internal:///(middleware)/./node_modules/next/dist/esm/server/web/adapter.js:179:16)
+    at async (file:///home/team/shared/ryvlace-os/node_modules/next/dist/server/web/sandbox/sandbox.js:110:22)
+    at async runWithTaggedErrors (file:///home/team/shared/ryvlace-os/node_modules/next/dist/server/web/sandbox/sandbox.js:107:9)
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 3.9s (252 modules)

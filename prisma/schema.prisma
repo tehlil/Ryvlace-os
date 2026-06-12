@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  clerkId       String    @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  teams         TeamMember[]
+  deployments   Deployment[]
+  alerts        Alert[]
+  subscription  Subscription?
+}
+
+model Team {
+  id          String       @id @default(cuid())
+  name        String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  members     TeamMember[]
+  projects    Project[]
+  integrations Integration[]
+  metrics     Metric[]
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  role      String   // e.g., "OWNER", "ADMIN", "MEMBER"
+  userId    String
+  teamId    String
+  user      User     @relation(fields: [userId], references: [id])
+  team      Team     @relation(fields: [teamId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, teamId])
+}
+
+model Project {
+  id          String       @id @default(cuid())
+  name        String
+  description String?
+  teamId      String
+  team        Team         @relation(fields: [teamId], references: [id])
+  deployments Deployment[]
+  alerts      Alert[]
+  metrics     Metric[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Deployment {
+  id          String   @id @default(cuid())
+  status      String   // e.g., "SUCCESS", "FAILED", "IN_PROGRESS"
+  version     String?
+  projectId   String
+  userId      String
+  project     Project  @relation(fields: [projectId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Alert {
+  id          String   @id @default(cuid())
+  severity    String   // e.g., "LOW", "MEDIUM", "HIGH", "CRITICAL"
+  message     String
+  status      String   @default("OPEN") // e.g., "OPEN", "RESOLVED"
+  projectId   String
+  userId      String?
+  project     Project  @relation(fields: [projectId], references: [id])
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Integration {
+  id          String   @id @default(cuid())
+  type        String   // e.g., "GITHUB", "SLACK", "VERCEL"
+  status      String   // e.g., "CONNECTED", "DISCONNECTED"
+  config      Json?
+  teamId      String
+  team        Team     @relation(fields: [teamId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Metric {
+  id          String   @id @default(cuid())
+  name        String
+  value       Float
+  unit        String?
+  projectId   String?
+  teamId      String?
+  project     Project? @relation(fields: [projectId], references: [id])
+  team        Team?    @relation(fields: [teamId], references: [id])
+  timestamp   DateTime @default(now())
+}
+
+model AIInsight {
+  id          String   @id @default(cuid())
+  title       String?
+  content     String
+  type        String   // e.g., "RECOMMENDATION", "TREND", "WARNING", "PREDICTION"
+  impact      String?  // e.g., "POSITIVE", "NEGATIVE", "NEUTRAL"
+  createdAt   DateTime @default(now())
+}
+
+model IncidentPrediction {
+  id                 String   @id @default(cuid())
+  targetService      String
+  probability        Float
+  predictedType      String
+  timeframe          String
+  mitigationStrategy String
+  createdAt          DateTime @default(now())
+}
+
+model Subscription {
+  id                     String    @id @default(cuid())
+  userId                 String    @unique
+  user                   User      @relation(fields: [userId], references: [id])
+  stripeCustomerId       String?   @unique
+  stripeSubscriptionId   String?   @unique
+  stripePriceId          String?
+  stripeCurrentPeriodEnd DateTime?
+  plan                   String    @default("FREE") // e.g., "FREE", "PRO", "ENTERPRISE"
+  status                 String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+}
